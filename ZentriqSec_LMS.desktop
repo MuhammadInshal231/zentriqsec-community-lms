@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=ZentriqSec.Community LMS
+Comment=Zero-Trust Operations & Learning Portal
+Exec=bash -c 'cd "$(dirname "$1")" && ./launch_zentriqsec_lms.sh' _ %k
+Icon=security-high
+Terminal=false
+Categories=Education;Security;

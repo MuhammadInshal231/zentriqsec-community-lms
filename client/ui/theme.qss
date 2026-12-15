@@ -1,0 +1,19 @@
+/* Base Enterprise Command Portal QSS Reference (generated dynamically by ThemeManager) */
+QMainWindow, QDialog, QWidget {
+    background-color: #0B0D11;
+    color: #E5E7EB;
+    font-family: 'Segoe UI', 'Inter', 'Ubuntu', sans-serif;
+    font-size: 13px;
+}
+
+QFrame#Card, QFrame#KpiCard, QFrame#TopBar, QFrame#TableCard, QFrame#Sidebar {
+    background-color: #13161D;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+}
+
+QFrame#LoginCard {
+    background-color: #13161D;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+}
