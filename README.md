@@ -48,15 +48,12 @@ ZentriqSec-LMS/
 
 ---
 
-## Configuration
+## Quick Start — One-Click Launchers
 
-Set your Google OAuth 2.0 Desktop App credentials before launching:
+The application pre-configures itself automatically on first run:
 
-1. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-2. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` inside `.env` (or export them as environment variables).
+- **Windows (`ZentriqSec_LMS.bat`)**: Right-click `ZentriqSec_LMS.bat` and select **Open** (or **Run as administrator** if Python needs to be installed). It will automatically check your system, download and install all required dependencies, verify file integrity, preload modules, and launch the application.
+- **Linux / Kali Linux (`launch_zentriqsec_lms.sh`)**: Right-click `launch_zentriqsec_lms.sh` and select **Run as a Program** (or run `./launch_zentriqsec_lms.sh` in terminal). It will automatically install required system/Qt libraries, set up `.venv`, verify file integrity, preload modules, and launch the application.
 
 ---
 
