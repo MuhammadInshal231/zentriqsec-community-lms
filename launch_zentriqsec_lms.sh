@@ -1,41 +1,56 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-cd "$SCRIPT_DIR"
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$APP_DIR"
 
-# 1. Kill any stale running instance
-pkill -f "client.main" 2>/dev/null || true
+echo "============================================================"
+echo "  ZentriqSec.Community LMS — Linux / Kali Linux Launcher"
+echo "============================================================"
 
-# 2. Bootstrap environment only if not already bootstrapped
-if [ ! -f "$SCRIPT_DIR/.venv/.bootstrapped" ] || [ ! -x "$SCRIPT_DIR/.venv/bin/python" ]; then
-    if command -v apt-get >/dev/null 2>&1; then
-        MISSING_PKGS=()
-        dpkg -s python3-venv >/dev/null 2>&1 || MISSING_PKGS+=(python3-venv)
-        dpkg -s python3-pip >/dev/null 2>&1 || MISSING_PKGS+=(python3-pip)
-        dpkg -s libxcb-cursor0 >/dev/null 2>&1 || MISSING_PKGS+=(libxcb-cursor0)
-        dpkg -s libxkbcommon-x11-0 >/dev/null 2>&1 || MISSING_PKGS+=(libxkbcommon-x11-0)
-        dpkg -s libegl1 >/dev/null 2>&1 || MISSING_PKGS+=(libegl1)
-        dpkg -s libgl1 >/dev/null 2>&1 || MISSING_PKGS+=(libgl1)
-
-        if [ ${#MISSING_PKGS[@]} -gt 0 ]; then
-            if command -v pkexec >/dev/null 2>&1; then
-                pkexec bash -c "apt-get update && apt-get install -y ${MISSING_PKGS[*]}"
-            else
-                sudo apt-get update && sudo apt-get install -y "${MISSING_PKGS[@]}"
-            fi
-        fi
+# 1. System & Qt XCB Dependency Check (Kali / Debian / Ubuntu)
+if command -v apt-get >/dev/null 2>&1; then
+    if ! dpkg -s libxcb-cursor0 >/dev/null 2>&1; then
+        echo "[1/4] Installing required system & Qt XCB libraries..."
+        sudo apt-get update -qq
+        sudo apt-get install -y python3 python3-venv python3-pip \
+            libxcb-cursor0 libxcb-xinerama0 libxkbcommon-x11-0 \
+            libegl1 libgl1 libdbus-1-3
     fi
-
-    python3 -m venv "$SCRIPT_DIR/.venv"
-    "$SCRIPT_DIR/.venv/bin/python" -m pip install --upgrade pip --quiet
-    "$SCRIPT_DIR/.venv/bin/pip" install -r "$SCRIPT_DIR/requirements.txt" --quiet
-    "$SCRIPT_DIR/.venv/bin/python" "$SCRIPT_DIR/scripts/normalize_logos.py" || true
-    touch "$SCRIPT_DIR/.venv/.bootstrapped"
 fi
 
-# 3. Force-refresh desktop & menu shortcuts (<0.1s)
-"$SCRIPT_DIR/scripts/install_linux_desktop.sh" >/dev/null 2>&1 || true
+if ! command -v python3 >/dev/null 2>&1; then
+    echo "[ERROR] python3 is not installed. Please install Python 3.11+."
+    exit 1
+fi
 
-# 4. Launch fresh instance
-nohup "$SCRIPT_DIR/.venv/bin/python" -m client.main >/dev/null 2>&1 &
+# 2. First-Run Virtual Environment & Dependency Installation
+if [ ! -d ".venv" ]; then
+    echo "[2/4] Creating Python virtual environment (.venv)..."
+    python3 -m venv .venv
+fi
+
+source .venv/bin/activate
+
+if ! python3 -c "import PyQt6, requests" >/dev/null 2>&1; then
+    echo "[2/4] Installing required Python packages..."
+    python3 -m pip install --upgrade pip -q
+    pip install -r requirements.txt
+fi
+
+# 3. Verify Zero-Trust Integrity & Preload Core Modules
+echo "[3/4] Verifying file integrity & preloading modules..."
+python3 -c "
+from client.security.zero_trust import verify_zero_trust
+verify_zero_trust()
+import client.config
+import client.network.api_client
+import client.ui.login_window
+import client.ui.member_dashboard
+import client.ui.admin_portal
+print('Integrity & preload verified.')
+"
+
+# 4. Launch Application
+echo "[4/4] Starting ZentriqSec.Community LMS..."
+exec python3 -m client.main

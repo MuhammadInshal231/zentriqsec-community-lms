@@ -2,52 +2,63 @@
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 
-REM 1. Kill any stale running instance
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*client.main*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }" >nul 2>&1
+echo ============================================================
+echo   ZentriqSec.Community LMS - Windows Launcher
+echo ============================================================
 
-REM 2. Bootstrap environment only if not already bootstrapped
-if not exist ".venv\.bootstrapped" goto :bootstrap
-if not exist ".venv\Scripts\pythonw.exe" goto :bootstrap
-goto :refresh_shortcut
-
-:bootstrap
-echo ==================================================
-echo   ZentriqSec.Community LMS - First-Time Setup
-echo ==================================================
-echo [1/3] Checking Python 3 installation...
-
-set "PY_CMD="
-where py >nul 2>&1 && (py -3 --version >nul 2>&1 && set "PY_CMD=py -3")
-if "%PY_CMD%"=="" (
-    where python >nul 2>&1 && (python --version >nul 2>&1 && set "PY_CMD=python")
-)
-
-if "%PY_CMD%"=="" (
-    echo Python 3 not found. Attempting silent install via winget...
-    where winget >nul 2>&1
-    if %errorlevel% equ 0 (
-        winget install -e --id Python.Python.3.12 --silent --accept-package-agreements --accept-source-agreements
-        set "PY_CMD=py -3"
+REM 1. System Check for Python
+where python >nul 2>nul
+if errorlevel 1 (
+    echo [1/4] Python not found. Attempting installation via winget...
+    where winget >nul 2>nul
+    if not errorlevel 1 (
+        winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
     ) else (
-        echo Please install Python 3.12+ from https://www.python.org/downloads/
-        start "" "https://www.python.org/downloads/"
+        echo [ERROR] Python 3.11+ is required. Please install it from https://www.python.org/downloads/
         pause
         exit /b 1
     )
 )
 
-echo [2/3] Creating virtual environment and installing dependencies...
-%PY_CMD% -m venv .venv
-".venv\Scripts\python.exe" -m pip install --upgrade pip --quiet
-".venv\Scripts\pip.exe" install -r requirements.txt --quiet
-".venv\Scripts\python.exe" scripts\normalize_logos.py
-type nul > ".venv\.bootstrapped"
+REM 2. First-Run Virtual Environment & Dependency Installation
+if not exist ".venv\Scripts\python.exe" (
+    echo [2/4] Creating Python virtual environment (.venv)...
+    python -m venv .venv
+    if errorlevel 1 (
+        echo [ERROR] Failed to create virtual environment.
+        pause
+        exit /b 1
+    )
+)
 
-:refresh_shortcut
-REM 3. Force-refresh Desktop shortcut (<0.1s)
-powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut([Environment]::GetFolderPath('Desktop') + '\ZentriqSec LMS.lnk'); $s.TargetPath = '%~dp0ZentriqSec_LMS.bat'; $s.WorkingDirectory = '%~dp0'; $s.IconLocation = '%~dp0logos\app_icon.ico'; $s.Save()" >nul 2>&1
+call ".venv\Scripts\activate.bat"
 
-REM 4. Launch fresh instance
-start "" ".venv\Scripts\pythonw.exe" -m client.main
-exit /b 0
+python -c "import PyQt6, requests" >nul 2>nul
+if errorlevel 1 (
+    echo [2/4] Installing required Python packages...
+    python -m pip install --upgrade pip -q
+    pip install -r requirements.txt
+    if errorlevel 1 (
+        echo [ERROR] Failed to install dependencies.
+        pause
+        exit /b 1
+    )
+)
+
+REM 3. Verify Zero-Trust Integrity & Preload Core Modules
+echo [3/4] Verifying file integrity and preloading modules...
+python -c "from client.security.zero_trust import verify_zero_trust; verify_zero_trust(); import client.config, client.network.api_client, client.ui.login_window, client.ui.member_dashboard, client.ui.admin_portal; print('Integrity and preload verified.')"
+if errorlevel 1 (
+    echo [ERROR] Zero-Trust integrity verification failed.
+    pause
+    exit /b 1
+)
+
+REM 4. Launch Application
+echo [4/4] Starting ZentriqSec.Community LMS...
+python -m client.main
+if errorlevel 1 (
+    echo [ERROR] Application exited with an error.
+    pause
+)
+endlocal
