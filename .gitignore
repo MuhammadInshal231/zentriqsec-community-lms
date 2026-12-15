@@ -25,3 +25,5 @@ Thumbs.db
 client/settings.local.json
 token.json
 credentials.json
+*.db
+*.sqlite3
