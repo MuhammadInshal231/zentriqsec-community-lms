@@ -8,8 +8,8 @@ import sys
 from pathlib import Path
 
 CORE_MANIFEST = {
-    "client/config.py": "73925f514fddb4bbc332f29e78feabf7c7712aefaff1dae25d51cb3ddb2144d2",
-    "client/auth/oauth_loopback.py": "d5626c33b850bb8de0485f1f69932864a4f1c8eb69c85892e1c233607dc952c4",
+    "client/config.py": "5789a29c4e744680045b69bfb4235bd843fb72742999a4a161871df3778ad099",
+    "client/auth/oauth_loopback.py": "89bc3babb9249aa7d0ecb7030f1e736d09be4ca6273223525776618c46d38f93",
     "client/network/api_client.py": "8ce34339df55dd7c1aa24aef420ac406b1449af2dd964626e80422db9f6d4397",
     "client/utils/file_security.py": "defc44a68bc2004a0a6ca25d09b4120cbac37b1cfda4787acf5231b2deba98de",
     "client/ui/login_window.py": "931da0738072626845dd489853f89a0baf76c3aa9f35300d513c99522dfb7f81",

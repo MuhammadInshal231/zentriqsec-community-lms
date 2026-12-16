@@ -212,6 +212,14 @@ def authenticate_with_google(
     Run PKCE loopback OAuth 2.0 flow and return:
     { id_token, refresh_token, expires_at }
     """
+    cid = (client_id or "").strip()
+    if not cid or cid.startswith("YOUR_"):
+        raise RuntimeError(
+            "Google OAuth Client ID (GOOGLE_CLIENT_ID) is not configured.\n\n"
+            "Please copy .env.example to .env and set GOOGLE_CLIENT_ID "
+            "(or configure it in your environment) before signing in."
+        )
+
     verifier, challenge = _generate_pkce_pair()
     state = secrets.token_urlsafe(24)
 

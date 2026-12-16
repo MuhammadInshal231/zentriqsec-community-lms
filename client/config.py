@@ -18,8 +18,23 @@ APPS_SCRIPT_WEB_APP_URL = (
     "https://script.google.com/macros/s/"
     "AKfycbxtMWdpK3b6Ty5I6fSx3kytDxCzP6HIODATrt66-fODAymw0zmXk9p748j-5ClXEgSg/exec"
 )
-GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
-GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()
+
+if not GOOGLE_CLIENT_ID:
+    _defaults_file = Path(__file__).resolve().parent / "default_settings.json"
+    if _defaults_file.exists():
+        try:
+            import json as _json
+            _defaults = _json.loads(_defaults_file.read_text(encoding="utf-8"))
+            _cid = str(_defaults.get("GOOGLE_CLIENT_ID", "")).strip()
+            _csec = str(_defaults.get("GOOGLE_CLIENT_SECRET", "")).strip()
+            if _cid and not _cid.startswith("YOUR_"):
+                GOOGLE_CLIENT_ID = _cid
+            if _csec and not _csec.startswith("YOUR_") and not GOOGLE_CLIENT_SECRET:
+                GOOGLE_CLIENT_SECRET = _csec
+        except Exception:
+            pass
 PRIMARY_ADMIN_EMAIL = "zentriqsec.official@gmail.com"
 RECOVERY_ADMIN_EMAIL = "inshalsabirec.edu@gmail.com"
 MAIN_ADMIN_EMAIL = PRIMARY_ADMIN_EMAIL
