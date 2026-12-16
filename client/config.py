@@ -14,9 +14,9 @@ if _ENV_FILE.exists():
             _k, _v = _line.split("=", 1)
             os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
 
+APPS_SCRIPT_DEPLOYMENT_ID = "AKfycbx5GgIIGkLC2MTmHS0RidCe5pSVCBO3y5RpuxfSI4BYVI_X8umRyQjkGg0ldmMxxFBq"
 APPS_SCRIPT_WEB_APP_URL = (
-    "https://script.google.com/macros/s/"
-    "AKfycbxtMWdpK3b6Ty5I6fSx3kytDxCzP6HIODATrt66-fODAymw0zmXk9p748j-5ClXEgSg/exec"
+    f"https://script.google.com/macros/s/{APPS_SCRIPT_DEPLOYMENT_ID}/exec"
 )
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()
 GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "").strip()

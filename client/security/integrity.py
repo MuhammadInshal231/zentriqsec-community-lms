@@ -8,9 +8,9 @@ import sys
 from pathlib import Path
 
 CORE_MANIFEST = {
-    "client/config.py": "5789a29c4e744680045b69bfb4235bd843fb72742999a4a161871df3778ad099",
+    "client/config.py": "4ee57b81ac73df2d6b4c7e61079df9df4f4fd1d1f8e37a5272e4a73ef4809244",
     "client/auth/oauth_loopback.py": "89bc3babb9249aa7d0ecb7030f1e736d09be4ca6273223525776618c46d38f93",
-    "client/network/api_client.py": "8ce34339df55dd7c1aa24aef420ac406b1449af2dd964626e80422db9f6d4397",
+    "client/network/api_client.py": "fde382d30e3778076416d6ec844b9e5a451f3491c230a32c18865400fbb6610e",
     "client/utils/file_security.py": "defc44a68bc2004a0a6ca25d09b4120cbac37b1cfda4787acf5231b2deba98de",
     "client/ui/login_window.py": "931da0738072626845dd489853f89a0baf76c3aa9f35300d513c99522dfb7f81",
 }

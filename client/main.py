@@ -231,11 +231,27 @@ class PortalController:
 
 
 def main() -> int:
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("ZentriqSec.Community.LMS.v1")
+        except Exception:
+            pass
+
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
         Qt.HighDpiScaleFactorRoundingPolicy.PassThrough
     )
     app = QApplication(sys.argv)
     app.setApplicationName("ZentriqSec.Community Portal")
+
+    from pathlib import Path
+    from PyQt6.QtGui import QIcon
+    _root = Path(__file__).resolve().parents[1]
+    _icon_path = _root / "logos" / ("app_icon.ico" if sys.platform == "win32" else "app_icon.png")
+    if not _icon_path.exists():
+        _icon_path = _root / "logos" / "app_icon.png"
+    if _icon_path.exists():
+        app.setWindowIcon(QIcon(str(_icon_path)))
 
     try:
         verify_runtime_integrity()
@@ -244,9 +260,11 @@ def main() -> int:
 
         # Pre-warm Google Apps Script backend (up to 3 attempts with backoff)
         import time
+        from client import config as _cfg
+        _prewarm_api = ApiClient(_cfg.APPS_SCRIPT_WEB_APP_URL, _cfg.GOOGLE_CLIENT_ID, _cfg.GOOGLE_CLIENT_SECRET)
         for _attempt in range(3):
             try:
-                self.api.ping(timeout=8)
+                _prewarm_api.ping(timeout=8)
                 break
             except Exception:
                 if _attempt < 2:

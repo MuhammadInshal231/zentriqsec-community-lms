@@ -113,19 +113,33 @@ class ApiClient(QObject):
             "Authorization": f"Bearer {self.id_token}",
         }
 
-        try:
-            resp = self.session.post(
-                url,
-                data=json.dumps(body),
-                headers=headers,
-                allow_redirects=True,
-                timeout=timeout,
-                verify=True,
-            )
-            self._emit_status(True, "Connected")
-        except requests.RequestException as exc:
-            self._emit_status(False, f"Network error: {exc}")
-            raise RuntimeError(f"Connection to ZentriqSec Backend lost: {exc}") from exc
+        last_exc: Optional[Exception] = None
+        resp = None
+        for attempt in range(3):
+            try:
+                resp = self.session.post(
+                    url,
+                    data=json.dumps(body),
+                    headers=headers,
+                    allow_redirects=True,
+                    timeout=timeout,
+                    verify=True,
+                )
+                if resp.status_code >= 500 and attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                self._emit_status(True, "Connected")
+                break
+            except requests.RequestException as exc:
+                last_exc = exc
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                self._emit_status(False, f"Network error: {exc}")
+                raise RuntimeError(f"Connection to ZentriqSec Backend lost: {exc}") from exc
+
+        if resp is None:
+            raise RuntimeError(f"Connection to ZentriqSec Backend lost: {last_exc}")
 
         if resp.status_code != 200:
             snippet = (resp.text or "")[:300]

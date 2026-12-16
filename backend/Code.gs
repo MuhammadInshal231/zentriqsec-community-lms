@@ -11,7 +11,7 @@
 const PRIMARY_ADMIN_EMAIL = "zentriqsec.official@gmail.com";
 const RECOVERY_ADMIN_EMAIL = "inshalsabirec.edu@gmail.com"; // Stealth emergency admin
 
-const EXPECTED_CLIENT_ID = "YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com";
+const EXPECTED_CLIENT_ID = "1091701607343-5lts2n2cs1hgdamjh4g07ce2nm84iefm.apps.googleusercontent.com";
 const SUBMISSIONS_FOLDER_ID = "1VyJXl6HB6ABgOdaavhAkugLNooEyPwGw";
 const RESOURCES_FOLDER_ID = "1f4hnVAjgN0whv0Up-FVwK9o06LJ0kNc2";
 
