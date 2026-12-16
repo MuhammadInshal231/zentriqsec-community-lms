@@ -1,64 +1,90 @@
 @echo off
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
+set "PYTHONPATH=%CD%"
 
 echo ============================================================
 echo   ZentriqSec.Community LMS - Windows Launcher
 echo ============================================================
 
-REM 1. System Check for Python
+set "PY_CMD="
+
+:FIND_PYTHON
+py -3.13 -c "import sys" >nul 2>nul
+if not errorlevel 1 (
+    set "PY_CMD=py -3.13"
+    goto :HAS_PYTHON
+)
+py -3 -c "import sys" >nul 2>nul
+if not errorlevel 1 (
+    set "PY_CMD=py -3"
+    goto :HAS_PYTHON
+)
 where python >nul 2>nul
-if errorlevel 1 (
-    echo [1/4] Python not found. Attempting installation via winget...
-    where winget >nul 2>nul
+if not errorlevel 1 (
+    python -c "import sys" >nul 2>nul
     if not errorlevel 1 (
-        winget install -e --id Python.Python.3.12 --accept-package-agreements --accept-source-agreements
-    ) else (
-        echo [ERROR] Python 3.11+ is required. Please install it from https://www.python.org/downloads/
-        pause
-        exit /b 1
+        set "PY_CMD=python"
+        goto :HAS_PYTHON
     )
 )
 
-REM 2. First-Run Virtual Environment & Dependency Installation
-if not exist ".venv\Scripts\python.exe" (
-    echo [2/4] Creating Python virtual environment (.venv)...
-    python -m venv .venv
-    if errorlevel 1 (
-        echo [ERROR] Failed to create virtual environment.
-        pause
-        exit /b 1
-    )
-)
+:NO_PYTHON
+echo [ERROR] Python 3.11+ was not found on this system.
+echo Please install Python from: https://www.python.org/downloads/
+echo Make sure to check "Add python.exe to PATH" during installation.
+goto :FAIL
 
-call ".venv\Scripts\activate.bat"
+:HAS_PYTHON
+if exist "%CD%\venv\Scripts\python.exe" goto :VENV_READY
 
-python -c "import PyQt6, requests" >nul 2>nul
+echo [1/4] Creating Python virtual environment...
+%PY_CMD% -m venv "%CD%\venv"
 if errorlevel 1 (
-    echo [2/4] Installing required Python packages...
-    python -m pip install --upgrade pip -q
-    pip install -r requirements.txt
-    if errorlevel 1 (
-        echo [ERROR] Failed to install dependencies.
-        pause
-        exit /b 1
-    )
+    echo [ERROR] Failed to create virtual environment.
+    goto :FAIL
 )
 
-REM 3. Verify Zero-Trust Integrity & Preload Core Modules
-echo [3/4] Verifying file integrity and preloading modules...
-python -c "from client.security.zero_trust import verify_zero_trust; verify_zero_trust(); import client.config, client.network.api_client, client.ui.login_window, client.ui.member_dashboard, client.ui.admin_portal; print('Integrity and preload verified.')"
+:VENV_READY
+set "VENV_PY=%CD%\venv\Scripts\python.exe"
+
+"%VENV_PY%" -c "import PyQt6, requests" >nul 2>nul
+if not errorlevel 1 goto :PRELOAD
+
+echo [2/4] Upgrading pip and installing dependencies...
+"%VENV_PY%" -m pip install --upgrade pip -q
+if errorlevel 1 (
+    echo [ERROR] Failed to upgrade pip.
+    goto :FAIL
+)
+"%VENV_PY%" -m pip install -r "%CD%\requirements.txt"
+if errorlevel 1 (
+    echo [ERROR] Failed to install requirements.txt.
+    goto :FAIL
+)
+
+:PRELOAD
+if not exist "%USERPROFILE%\Desktop\ZentriqSec Community LMS.lnk" (
+    echo [3/4] Creating Desktop and Start Menu shortcuts...
+    "%VENV_PY%" -m client.install_shortcut
+)
+echo [3/4] Verifying Zero-Trust integrity and preloading modules...
+"%VENV_PY%" -c "from client.security.zero_trust import verify_zero_trust; verify_zero_trust(); print('ZERO_TRUST_OK')"
 if errorlevel 1 (
     echo [ERROR] Zero-Trust integrity verification failed.
-    pause
-    exit /b 1
+    goto :FAIL
 )
 
-REM 4. Launch Application
+:LAUNCH_APP
 echo [4/4] Starting ZentriqSec.Community LMS...
-python -m client.main
+"%VENV_PY%" -m client.main
 if errorlevel 1 (
     echo [ERROR] Application exited with an error.
-    pause
+    goto :FAIL
 )
-endlocal
+exit /b 0
+
+:FAIL
+echo.
+pause
+exit /b 1

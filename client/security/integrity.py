@@ -29,6 +29,6 @@ def verify_runtime_integrity() -> None:
         target = root / rel_path
         if not target.exists():
             raise RuntimeError(f"Security Integrity Violation: Missing core file {rel_path}.")
-        actual_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+        actual_sha = hashlib.sha256(target.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         if actual_sha != expected_sha:
             raise RuntimeError("Security Integrity Violation: Application files have been modified.")

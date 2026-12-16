@@ -241,6 +241,16 @@ def main() -> int:
         verify_runtime_integrity()
         verify_zero_trust()
         start_watchdog()
+
+        # Pre-warm Google Apps Script backend (up to 3 attempts with backoff)
+        import time
+        for _attempt in range(3):
+            try:
+                self.api.ping(timeout=8)
+                break
+            except Exception:
+                if _attempt < 2:
+                    time.sleep(1.5 * (_attempt + 1))
     except RuntimeError as exc:
         ThemeManager.apply_theme("primary")
         QMessageBox.critical(None, "Security Integrity Violation", str(exc))
