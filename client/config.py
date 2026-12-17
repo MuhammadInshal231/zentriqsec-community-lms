@@ -14,7 +14,7 @@ if _ENV_FILE.exists():
             _k, _v = _line.split("=", 1)
             os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
 
-APPS_SCRIPT_DEPLOYMENT_ID = "AKfycbxms1WQQos5wG071OP0DFgnAvcLW38O9pvLtPB_YwNyjNmQNCPostVZwoQTzuQJc3Al"
+APPS_SCRIPT_DEPLOYMENT_ID = "AKfycbyD8Br47FzuGF03e2BQgDKxIMXPiJx0z_c34zN4bN2kHML1LU6cwflzSwfGXfDFoe0"
 APPS_SCRIPT_WEB_APP_URL = (
     f"https://script.google.com/macros/s/{APPS_SCRIPT_DEPLOYMENT_ID}/exec"
 )

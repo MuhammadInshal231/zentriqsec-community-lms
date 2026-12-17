@@ -17,7 +17,7 @@ from client import config
 from client.security.integrity import CORE_MANIFEST, verify_runtime_integrity
 
 PINNED_CONSTANTS = {
-    "APPS_SCRIPT_WEB_APP_URL": "5bdf4caa28e0f4208510072d2738ebd186981bd2a9ff05c32949e2231de95a15",
+    "APPS_SCRIPT_WEB_APP_URL": "0de3f9854b7b43cb50ebf647ff6e3d23d08130aaf8e3742c1e4962c8eaf8cce2",
     "PRIMARY_ADMIN_EMAIL": "1fada116a25e79a9c9f67e99dbb9b74079481693630744d21eda4fca31d8c58c",
     "RECOVERY_ADMIN_EMAIL": "f107222c8571a82c7fc0fe6f791117af4143914afb6e1a54f19ebd7c8704e031",
 }

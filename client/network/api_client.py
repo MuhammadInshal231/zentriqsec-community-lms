@@ -146,10 +146,18 @@ class ApiClient(QObject):
             self._log_http_error(resp.status_code, snippet)
             raise RuntimeError(f"Backend HTTP {resp.status_code}: {snippet}")
 
+        raw_text = (resp.text or "").lstrip("\ufeff \t\r\n")
+        if raw_text.startswith("<"):
+            self._log_http_error(resp.status_code, raw_text[:300])
+            raise RuntimeError(
+                "Google Apps Script returned an HTML page instead of JSON. "
+                "Ensure the Web App is deployed with 'Who has access: Anyone' and 'Execute as: Me'."
+            )
+
         try:
-            data = resp.json()
+            data = json.loads(raw_text)
         except ValueError as exc:
-            snippet = (resp.text or "")[:300]
+            snippet = raw_text[:300]
             self._log_http_error(resp.status_code, snippet)
             raise RuntimeError(f"Invalid JSON response from server: {snippet}") from exc
 
