@@ -107,10 +107,9 @@ class ApiClient(QObject):
         body["client_timestamp"] = int(time.time())
         body["manifest_digest"] = get_manifest_digest()
 
-        url = f"{self.web_app_url}?id_token={urllib.parse.quote(str(self.id_token or ''))}"
+        url = self.web_app_url
         headers = {
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {self.id_token}",
+            "Content-Type": "text/plain;charset=utf-8",
         }
 
         last_exc: Optional[Exception] = None
@@ -121,10 +120,17 @@ class ApiClient(QObject):
                     url,
                     data=json.dumps(body),
                     headers=headers,
-                    allow_redirects=True,
+                    allow_redirects=False,
                     timeout=timeout,
                     verify=True,
                 )
+                if resp.status_code in (301, 302, 303, 307, 308) and resp.headers.get("Location"):
+                    redirect_url = resp.headers["Location"]
+                    resp = self.session.get(
+                        redirect_url,
+                        timeout=timeout,
+                        verify=True,
+                    )
                 if resp.status_code >= 500 and attempt < 2:
                     time.sleep(1.5 * (attempt + 1))
                     continue
@@ -148,10 +154,10 @@ class ApiClient(QObject):
 
         raw_text = (resp.text or "").lstrip("\ufeff \t\r\n")
         if raw_text.startswith("<"):
-            self._log_http_error(resp.status_code, raw_text[:300])
+            snippet = raw_text[:120]
+            self._log_http_error(resp.status_code, snippet)
             raise RuntimeError(
-                "Google Apps Script returned an HTML page instead of JSON. "
-                "Ensure the Web App is deployed with 'Who has access: Anyone' and 'Execute as: Me'."
+                f"Backend returned HTML (HTTP {resp.status_code}, URL: {resp.url}): {snippet}"
             )
 
         try:
