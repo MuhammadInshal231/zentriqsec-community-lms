@@ -10,6 +10,7 @@ PRIMARY_DOMAINS: List[str] = [
     "Blue Team (Defensive Security)",
     "Cloud Security",
     "Gray Team (GRC & Security Engineering)",
+    "Teal Team",
 ]
 
 DOMAIN_SPECIALIZATIONS: Dict[str, List[str]] = {
@@ -50,6 +51,10 @@ DOMAIN_SPECIALIZATIONS: Dict[str, List[str]] = {
         "Cryptography & PKI Engineering",
         "Privacy & Data Protection",
     ],
+    "Teal Team": [
+        "Cloud & Infrastructure Security",
+        "Purple / Hybrid Operations",
+    ],
 }
 
 
@@ -58,6 +63,7 @@ CANONICAL_DOMAIN_MAP: Dict[str, str] = {
     "Blue Team (Defensive Security)": "Blue Team",
     "Cloud Security": "Cloud Security",
     "Gray Team (GRC & Security Engineering)": "Gray Team",
+    "Teal Team": "Teal Team",
 }
 
 

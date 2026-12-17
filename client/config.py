@@ -14,7 +14,7 @@ if _ENV_FILE.exists():
             _k, _v = _line.split("=", 1)
             os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
 
-APPS_SCRIPT_DEPLOYMENT_ID = "AKfycbx5GgIIGkLC2MTmHS0RidCe5pSVCBO3y5RpuxfSI4BYVI_X8umRyQjkGg0ldmMxxFBq"
+APPS_SCRIPT_DEPLOYMENT_ID = "AKfycbxms1WQQos5wG071OP0DFgnAvcLW38O9pvLtPB_YwNyjNmQNCPostVZwoQTzuQJc3Al"
 APPS_SCRIPT_WEB_APP_URL = (
     f"https://script.google.com/macros/s/{APPS_SCRIPT_DEPLOYMENT_ID}/exec"
 )
@@ -36,7 +36,7 @@ if not GOOGLE_CLIENT_ID:
         except Exception:
             pass
 PRIMARY_ADMIN_EMAIL = "zentriqsec.official@gmail.com"
-RECOVERY_ADMIN_EMAIL = "inshalsabirec.edu@gmail.com"
+RECOVERY_ADMIN_EMAIL = "inshalshaheer13@gmail.com"
 MAIN_ADMIN_EMAIL = PRIMARY_ADMIN_EMAIL
 
 MAX_UPLOAD_MB = 35

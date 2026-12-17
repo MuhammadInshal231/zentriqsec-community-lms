@@ -115,41 +115,37 @@ class PortalController:
             self.login_win.reset_view()
             return
 
-        if status == "choose_role" or data.get("role") == "choose_role":
-            dlg = RoleSelectorDialog(self.logo_loader)
-            if dlg.exec() and dlg.chosen_role:
-                self.active_role = dlg.chosen_role
-                self.is_admin_session = dlg.chosen_role == "admin"
-                worker = ApiWorker(self.api.call, "auth_bootstrap", {"preferred_role": dlg.chosen_role})
-                worker.signals.result.connect(self._on_bootstrap)
-                worker.signals.error.connect(self._on_auth_error)
-                self.pool.start(worker)
-            else:
-                self.login_win.reset_view()
+        mode = str(data.get("mode", "")).lower().strip()
+        status = str(data.get("status", "")).lower().strip()
+        role = str(data.get("role", "")).lower().strip()
+        is_admin = bool(data.get("is_admin", False))
+
+        if mode == "admin" or status == "admin" or role == "admin" or is_admin:
+            self.login_win.hide()
+            self.active_win = AdminPortalWindow(self.api, self.logo_loader, data)
+            self.active_win.logged_out.connect(self._on_logout)
+            self.active_win.show()
             return
 
-        if status == "unregistered":
-            profile = data.get("profile", {})
-            email = str(profile.get("email") or data.get("email", ""))
-            dlg = OnboardingRequestDialog(
-                self.api,
-                self.logo_loader,
-                email=email,
-                pending=False,
-            )
-            dlg.exec()
-            if dlg.approved_profile:
-                self.login_win.hide()
-                self.active_win = MemberDashboardWindow(self.api, self.logo_loader, dlg.approved_profile)
-                self.active_win.logged_out.connect(self._on_logout)
-                self.active_win.show()
-                return
-            self.login_win.reset_view()
+        if mode == "member" or status == "approved" or role == "member":
+            profile = data.get("profile") or data.get("member") or {}
+            if data.get("needs_domain_setup"):
+                dlg = CompleteDomainDialog(self.api, self.logo_loader, profile.get("email", ""))
+                if dlg.exec():
+                    profile["domain"] = dlg.selected_domain
+                    profile["specific_domain"] = dlg.selected_spec
+                else:
+                    self._on_logout()
+                    return
+            self.login_win.hide()
+            self.active_win = MemberDashboardWindow(self.api, self.logo_loader, profile)
+            self.active_win.logged_out.connect(self._on_logout)
+            self.active_win.show()
             return
 
         if status == "pending":
-            profile = data.get("profile", {})
-            email = str(profile.get("email") or data.get("email", ""))
+            profile = data.get("profile") or data.get("request") or {}
+            email = str(profile.get("email") or profile.get("Applicant_Email") or data.get("email", ""))
             dlg = OnboardingRequestDialog(
                 self.api,
                 self.logo_loader,
@@ -166,28 +162,42 @@ class PortalController:
             self.login_win.reset_view()
             return
 
-        role = str(data.get("role", "")).lower().strip()
-        if role == "admin":
-            self.login_win.hide()
-            self.active_win = AdminPortalWindow(self.api, self.logo_loader, data)
-            self.active_win.logged_out.connect(self._on_logout)
-            self.active_win.show()
+        if status == "rejected":
+            QMessageBox.warning(
+                self.login_win,
+                "Application Rejected",
+                str(data.get("message", "Your previous access request was rejected. You may submit a new request.")),
+            )
+            profile = data.get("profile") or data.get("request") or {}
+            email = str(profile.get("email") or profile.get("Applicant_Email") or data.get("email", ""))
+            dlg = OnboardingRequestDialog(self.api, self.logo_loader, email=email, pending=False)
+            dlg.exec()
+            if dlg.approved_profile:
+                self.login_win.hide()
+                self.active_win = MemberDashboardWindow(self.api, self.logo_loader, dlg.approved_profile)
+                self.active_win.logged_out.connect(self._on_logout)
+                self.active_win.show()
+                return
+            self.login_win.reset_view()
             return
 
-        if role == "member":
-            profile = data.get("profile", {})
-            if data.get("needs_domain_setup"):
-                dlg = CompleteDomainDialog(self.api, self.logo_loader, profile.get("email", ""))
-                if dlg.exec():
-                    profile["domain"] = dlg.selected_domain
-                    profile["specific_domain"] = dlg.selected_spec
-                else:
-                    self._on_logout()
-                    return
-            self.login_win.hide()
-            self.active_win = MemberDashboardWindow(self.api, self.logo_loader, profile)
-            self.active_win.logged_out.connect(self._on_logout)
-            self.active_win.show()
+        if status == "unregistered" or mode == "guest" or role == "unregistered":
+            profile = data.get("profile") or {}
+            email = str(profile.get("email") or data.get("email", ""))
+            dlg = OnboardingRequestDialog(
+                self.api,
+                self.logo_loader,
+                email=email,
+                pending=bool(data.get("pending_request", False)),
+            )
+            dlg.exec()
+            if dlg.approved_profile:
+                self.login_win.hide()
+                self.active_win = MemberDashboardWindow(self.api, self.logo_loader, dlg.approved_profile)
+                self.active_win.logged_out.connect(self._on_logout)
+                self.active_win.show()
+                return
+            self.login_win.reset_view()
             return
 
         if role == "blocked":
